@@ -29,6 +29,7 @@ public class Weights {
         w.put(DIET, 3.0);
         w.put(BUDGET, 6.0);
         w.put(AREA, 4.0);
+        w.put(AREA, 4.0);
     }
 
     public Weights set(String factor, double value) {
