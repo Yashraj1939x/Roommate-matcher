@@ -16,7 +16,15 @@ public class Main {
     // ---------------- self-checks ----------------
     private static void runTests() {
         MatchEngine engine = new MatchEngine();
+        Profile homeA = Profile.builder(20, "HomeA").workFromHome(true).build();
+Profile homeB = Profile.builder(21, "HomeB").workFromHome(true).build();
+Profile outA = Profile.builder(22, "OutA").workFromHome(false).build();
+Profile outB = Profile.builder(23, "OutB").workFromHome(false).build();
 
+check("both working from home scores lower than both out all day",
+        engine.evaluate(homeA, homeB).score() < engine.evaluate(outA, outB).score());
+check("both-at-home pair gets a risk flag",
+        engine.evaluate(homeA, homeB).risks().stream().anyMatch(r -> r.contains("work from home")));
         Profile base = Profile.builder(1, "Base").areas("Kothrud").sleep(23, 7).build();
         Profile twin = Profile.builder(2, "Twin").areas("Kothrud").sleep(23, 7).build();
         check("identical lifestyles score ~100", engine.evaluate(base, twin).score() >= 99.0);
