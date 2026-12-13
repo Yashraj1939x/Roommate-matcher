@@ -51,6 +51,7 @@ public class MatchEngine {
         s.put(Weights.DIET, a.diet == b.diet ? 1.0 : (a.dietMatch == Importance.PREFERRED ? 0.2 : 0.8));
         s.put(Weights.BUDGET, budgetOverlap(a, b));
         s.put(Weights.AREA, areaFit(a, b));
+        s.put(Weights.WFH, wfhScore(a.workFromHome, b.workFromHome));
         return s;
     }
 
@@ -122,7 +123,11 @@ public class MatchEngine {
         for (String x : a.preferredAreas) if (b.preferredAreas.contains(x)) return 1.0;
         return 0.3;
     }
-
+    private double wfhScore(boolean a, boolean b) {
+    if (a && b) return 0.5;    // both at home: always together
+    if (!a && !b) return 1.0;  // both out all day: barely meet
+    return 0.9;                // one home, one out: easy
+}
     // ---------------- Rule-based explanations (an LLM will replace these later) ----------------
 
     private List<String> reasons(Profile a, Profile b, Map<String, Double> avg) {
@@ -147,6 +152,10 @@ public class MatchEngine {
         if (avg.get(Weights.GUESTS) < 0.5) r.add("Different views on guests");
         if (avg.get(Weights.HABITS) < 0.7) r.add("Smoking/drinking habits may clash");
         if (avg.get(Weights.AREA) < 0.5) r.add("Preferred areas don't overlap");
+        if (avg.get(Weights.AREA) < 0.5) r.add("Preferred areas don't overlap");
+if (a.workFromHome && b.workFromHome)
+    r.add("Both work from home, so you will share space all day");
+
         return r;
     }
 
